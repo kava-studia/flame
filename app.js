@@ -58,3 +58,43 @@ if (cards.length) {
   });
   showEvents();
 }
+
+const toTop = document.querySelector('.to-top');
+if (toTop) {
+  function updateTopButton() {
+    toTop.hidden = window.scrollY < 480;
+  }
+
+  window.addEventListener('scroll', updateTopButton, { passive: true });
+  toTop.addEventListener('click', () => {
+    const start = document.querySelector('.brand');
+    start?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  });
+  updateTopButton();
+}
+
+const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (motionAllowed && 'IntersectionObserver' in window) {
+  const reveals = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('reveal-in');
+      reveals.unobserve(entry.target);
+    }
+  }, { threshold: 0.12 });
+
+  for (const element of document.querySelectorAll('.section-head, .card, .kitchen-copy, .capacity, .party, .contact-info')) {
+    reveals.observe(element);
+  }
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    for (const card of cards) {
+      card.addEventListener('pointermove', (event) => {
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty('--light-x', String(event.clientX - bounds.left) + 'px');
+        card.style.setProperty('--light-y', String(event.clientY - bounds.top) + 'px');
+      }, { passive: true });
+    }
+  }
+}
