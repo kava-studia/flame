@@ -98,3 +98,16 @@ if (motionAllowed && 'IntersectionObserver' in window) {
     }
   }
 }
+
+const ticker = document.querySelector('.ticker');
+if (ticker && motionAllowed) {
+  const pause = ticker.querySelector('.ticker-toggle');
+  ticker.dataset.active = '';
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    const paused = ticker.toggleAttribute('data-paused');
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ? 'Запустить бегущую строку' : 'Пауза бегущей строки');
+    pause.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+  });
+}
