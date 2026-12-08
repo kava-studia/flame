@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Демонстрация управления телевизорами рестобара Flame"><title>Flame · Демонстрация Bar TV OS</title>
+<style id="skin">
+@font-face{font-family:Onest;src:url("/assets/fonts/onest-cyrillic-700.woff2") format("woff2");font-weight:700;unicode-range:U+0400-052F}
+@font-face{font-family:Onest;src:url("/assets/fonts/onest-latin-700.woff2") format("woff2");font-weight:700}
+:root{color-scheme:dark;--base:#171412;--panel:#24201c;--line:#5c4838;--gold:#ffcb90;--ink:#fff5e8;--muted:#c7b5a3;--accent:#eea96b}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3,strong{font-family:Onest,system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ffcb90;outline-offset:3px}
+button,input,textarea,select{border:1px solid var(--line);border-radius:11px;background:#30261f;padding:9px 12px}button:hover{background:#463225}button[aria-pressed=true]{border-color:#ffcb90;color:#ffcb90;background:#463225}.primary{background:#f9c58d;color:#2d1c11;font-weight:750;border-color:#f9c58d}.primary:hover{background:#ffdfb6}.active-dot{color:#aad4a5}
+header{border-bottom:1px solid var(--line);background:#201a16;min-height:76px;padding:13px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:17px}.brand img{width:93px}.brand strong{font-size:1.28rem;letter-spacing:-.03em}.brand small{display:block;color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:26px clamp(16px,4vw,48px) 40px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}.stack{display:grid;gap:14px}.panel{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:17px}.panel h2{font-size:1.13rem;margin-bottom:12px}.muted{color:var(--muted);font-size:.875rem}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.panel label{display:grid;gap:3px;color:var(--muted);font-size:.87rem}.panel textarea{width:100%;resize:vertical;min-height:66px;color:var(--ink);margin:8px 0}.panel input[type=file]{width:100%;padding:5px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.cards button{text-align:left;min-height:45px;padding:8px 10px}.panel .mode{margin-bottom:10px}.players{padding:10px;overflow:hidden}.players .foot{padding:10px 5px 2px}.tz{margin:10px 0}.quick{margin-bottom:8px}.quick button{font-size:.86rem}.section-foot{padding-top:12px}.status{max-width:100%;overflow-wrap:anywhere}
+.screen{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#17100d;border-radius:11px;color:#fff4e6}
+.screen img{display:block}.screen-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}.screen-shade{position:absolute;inset:0;background:linear-gradient(90deg,#160d09 4%,#1d100bed 31%,#1d100b38 80%),linear-gradient(0deg,#150c09d9,transparent 58%)}
+.screen-logo{position:absolute;top:7%;left:5.7%;width:13%;max-height:14%;object-fit:contain;object-position:left}.screen-copy{position:absolute;top:30%;left:5.7%;right:7%;display:grid;gap:1.25cqw}.has-poster .screen-copy{right:44%;top:32%}.screen-kicker{color:#ffd39e;text-transform:uppercase;letter-spacing:.15em;font-weight:750;font-size:1.62cqw}.screen h1{font-size:6.25cqw;letter-spacing:-.055em;line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}.screen-desc{font-size:2.08cqw;font-weight:550;line-height:1.25;color:#fae3c9;max-width:93%;overflow-wrap:anywhere}.screen-foot{position:absolute;bottom:7.5%;left:5.7%;font-size:1.52cqw;font-weight:650;color:#ffddb8}.screen-poster{position:absolute;width:37%;height:82%;right:5.2%;top:9%;object-fit:contain;filter:drop-shadow(0 10px 14px #000b)}.screen-message .screen-copy{top:29%;right:10%}.screen-message h1{font-size:5.15cqw}.screen-message .screen-shade{background:linear-gradient(90deg,#210d0bef,#441d15c9 82%)}
+.projection{width:100vw;height:100dvh;background:#070605;display:grid;place-items:center;overflow:hidden}.projection .screen{width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);border-radius:0}.project-full{position:fixed;z-index:5;bottom:14px;right:14px;opacity:.14}.project-full:hover,.project-full:focus-visible{opacity:1}.project-full[hidden]{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+.demo-intro{display:grid;gap:4px;padding:0 0 18px}.demo-intro strong{font-size:clamp(1.35rem,3vw,2rem)}.demo-intro p{color:var(--muted);max-width:70ch}</style></head>
+<body>
+<header><div class="brand"><img id="brand-logo" alt="Flame"><div><strong>Bar TV OS</strong><small>Пульт эфира · Flame Пушкино</small></div></div><div class="row"><button id="backup">Слайд-шоу</button><button class="primary" id="open-tv">Открыть ТВ-экран</button></div></header>
+<main><div class="demo-intro"><strong>Попробуйте пульт Flame</strong><p>Выберите «Кухня» или «Стендап» и посмотрите, как меняется экран. Затем отправьте сообщение гостям. Это пробный эфир в вашем браузере.</p></div><div class="layout"><div class="stack">
+<section class="panel players" aria-label="Предпросмотр эфира"><div id="preview"></div><div class="row spread foot"><strong id="mode-label">● Эфир по расписанию</strong><span class="muted" id="clock"></span></div></section>
+<section class="panel"><div class="row spread mode"><h2>Плейлист</h2><div class="row"><button id="go-auto" aria-pressed="true">По расписанию</button><button id="go-next">Следующий кадр</button></div></div><div class="cards" id="switcher"></div><p class="muted section-foot status" id="status" role="status">Кнопка карточки выводит её в эфир вручную.</p></section>
+</div><div class="stack">
+<section class="panel"><h2>Сообщение гостям</h2><div class="row quick"><button id="attention-preset">Ужин без телефона</button><button class="primary" id="start-promo">Запустить акцию на 3 минуты</button></div><label>Текст на экране<textarea id="message" maxlength="110" rows="2" placeholder="Например, передайте привет соседнему столику"></textarea></label><div class="row"><label>Время показа<select id="duration"><option value="10">10 секунд</option><option value="20" selected>20 секунд</option><option value="30">30 секунд</option></select></label><button class="primary" id="send">Показать гостям</button><button id="clear" disabled>Снять</button></div><p class="muted section-foot" id="countdown" aria-live="off">После показа вернётся предыдущий режим эфира.</p></section>
+<section class="panel"><h2>Проверка кода официантом</h2><p class="muted" style="margin-bottom:10px">Учебная касса. Здесь можно проверить сценарий до подключения iiko.</p><form id="claim-form"><div class="row"><label>Номер стола<input id="claim-table" required type="number" min="1" max="200" value="12" style="width:7em"></label><label>Код с экрана<input id="claim-code" required maxlength="14" placeholder="FLAME1234" style="width:9em" autocomplete="off"></label><button type="submit">Погасить код</button></div></form><p id="claim-result" class="muted section-foot" role="status">Каждый стол может использовать код один раз за акцию.</p></section><section class="panel"><h2>Расписание эфира</h2><div class="row"><label>Дневной эфир с<input type="time" id="day-start" value="12:00" required></label><label>Вечерний эфир с<input type="time" id="night-start" value="18:00" required></label><label>Кадр в эфире<select id="interval"><option value="8">8 сек</option><option value="12" selected>12 сек</option><option value="20">20 сек</option></select></label></div><p class="muted tz">Москва. Днём кухня и залы, вечером афиша и залы.</p><div class="row"><button id="save">Сохранить</button><label>Режим демо<select id="profile"><option value="clock">По времени</option><option value="day">Показать день</option><option value="night">Показать вечер</option></select></label></div></section>
+<section class="panel"><h2>Фото после съёмки</h2><label>Заменить фото карточки «Кухня»<input id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><p class="muted section-foot">JPG, PNG, WebP или AVIF. Фото сохраняется в этом браузере, если локальное хранилище доступно.</p></section>
+</div></div></main>
+<script>
+'use strict';
+const assets = {"logo": "/assets/logo.png", "interior": "/assets/flame-interior.webp", "food": "/assets/food.webp", "hall": "/assets/hall-banquet.webp", "standup": "/assets/standup.webp", "newyear": "/assets/nye25.webp"};
+const scenes = {
+  welcome:{label:'В ресторане',kicker:'Рестобар Flame · Пушкино',title:'Добро пожаловать во Flame',desc:'Ужин, встречи и вечера с музыкой.',foot:'Учинская, 20, стр. 1',bg:assets.interior},
+  food:{label:'Кухня',kicker:'Кухня Flame',title:'Что закажем сегодня?',desc:'Попросите меню у официанта.',foot:'Flame · Пушкино',bg:assets.food},
+  hall:{label:'Банкеты',kicker:'Собрать своих',title:'Ваш праздник во Flame',desc:'Два банкетных зала. Обсудим дату и рассадку.',foot:'Бронирование: +7 925 414-30-20',bg:assets.hall},
+  standup:{label:'Стендап · 11.12',kicker:'11 декабря · 20:00 · 18+',title:'Стендап в Пушкино',desc:'Билеты и подробности у администратора.',foot:'Рестобар Flame',bg:assets.interior,poster:assets.standup},
+  newyear:{label:'Новый год · 25.12',kicker:'25 декабря · Пятница',title:'Новогодняя ночь',desc:'Дополнительный вечер. Уточните наличие мест.',foot:'Бронирование: +7 925 414-30-20',bg:assets.interior,poster:assets.newyear},
+};
+const validUntil = {standup:'2026-12-11',newyear:'2026-12-25'};
+const byId = (id) => document.getElementById(id);
+const assign = (node,key,value) => { if(node[key] !== value) node[key]=value; };
+const key = 'flame-tv-online-demo-v1';
+function readLocal() {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+function persist() {
+  try { localStorage.setItem(key, JSON.stringify(settings)); return true; } catch { return false; }
+}
+const settings = {day:'12:00',night:'18:00',seconds:12,...readLocal()};
+const savedPhoto = typeof settings.photo === 'string' && settings.photo.startsWith('data:image/jpeg;') ? settings.photo : '';
+if (savedPhoto) scenes.food.bg=savedPhoto;
+const moscow = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fields = Object.fromEntries(['day-start','night-start','interval','profile','status','preview','message','duration','countdown','clear','mode-label','clock','go-auto'].map((id)=>[id,byId(id)]));
+fields['day-start'].value=settings.day;
+fields['night-start'].value=settings.night;
+fields.interval.value=settings.seconds;
+byId('brand-logo').src=assets.logo;
+let mode='auto', sceneId='welcome', nextAt=0, notice=null, promo=null, tv=null, project=null, backupPopup=null, backupTimer=null, backupScreen=null;
+
+function makeScreen(doc, container) {
+  const box=doc.createElement('div');
+  box.className='screen';
+  box.innerHTML='<img class="screen-bg" alt=""><div class="screen-shade"></div><img class="screen-logo" alt="Flame"><div class="screen-copy"><p class="screen-kicker"></p><h1></h1><p class="screen-desc"></p></div><p class="screen-foot"></p><img class="screen-poster" hidden alt="">';
+  container.append(box);
+  box.querySelector('.screen-logo').src=assets.logo;
+  return box;
+}
+const preview=makeScreen(document,fields.preview);
+function paint(box,data,isMessage=false) {
+  box.classList.toggle('has-poster',Boolean(data.poster));
+  box.classList.toggle('screen-message',isMessage);
+  assign(box.querySelector('.screen-bg'),'src',data.bg);
+  const poster=box.querySelector('.screen-poster');
+  poster.hidden=!data.poster;
+  if (data.poster) assign(poster,'src',data.poster);
+  for (const [selector,value] of [['.screen-kicker',data.kicker],['h1',data.title],['.screen-desc',data.desc],['.screen-foot',data.foot]]) {
+    assign(box.querySelector(selector),'textContent',value || '');
+  }
+}
+function asProjection(name) {
+  const pop=window.open('about:blank',name,'popup,width=1080,height=620');
+  if (!pop) return null;
+  const doc=pop.document;
+  const base=doc.createElement('base');base.href=location.origin+'/';
+  doc.title='Flame · Экран для гостей';
+  doc.documentElement.lang='ru';
+  const css=doc.createElement('style');css.textContent=byId('skin').textContent;
+  doc.head.replaceChildren(base,css);
+  doc.body.className='projection';
+  doc.body.replaceChildren();
+  const box=makeScreen(doc,doc.body);
+  const full=doc.createElement('button');full.className='project-full';full.textContent='На весь экран';
+  full.addEventListener('click',()=>doc.documentElement.requestFullscreen().catch(()=>{full.textContent='Нажмите F11';}));
+  doc.addEventListener('fullscreenchange',()=>{full.hidden=Boolean(doc.fullscreenElement);});
+  doc.body.append(full);pop.focus();
+  return {pop,box};
+}
+function activePlaylist(stamp) {
+  const [day,time]=stamp.split(' ');
+  const profile=fields.profile.value;
+  const evening=profile==='night' || (profile==='clock' && (time>=settings.night || time<settings.day));
+  const order=evening ? ['welcome','standup','newyear','hall'] : ['welcome','food','hall'];
+  return order.filter((id)=>!validUntil[id] || validUntil[id]>=day);
+}
+function tick() {
+  const now=Date.now();
+  const stamp=moscow.format(new Date(now));
+  const playlist=activePlaylist(stamp);
+  if (mode==='auto' && !notice && (!playlist.includes(sceneId) || now>=nextAt)) {
+    sceneId=playlist[(playlist.indexOf(sceneId)+1)%playlist.length];
+    nextAt=now+settings.seconds*1000;
+  }
+  if (notice && notice.deadline<=now) {
+    notice=null;
+    nextAt=now+settings.seconds*1000;
+  }
+  const remaining=notice ? Math.max(0,Math.ceil((notice.deadline-now)/1000)) : 0;
+  let data=scenes[sceneId];
+  if (notice?.promotion) {
+    const clock=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+    data={kicker:'ДЕМО · ОСТАЛОСЬ '+clock,title:'Увидели? У вас три минуты.',desc:'За внимание — скидка 15% на десерт. Назовите код официанту.',foot:'Код: '+notice.promotion.code,bg:assets.food};
+  } else if (notice) {
+    data={kicker:'Для наших гостей',title:notice.text,foot:'Flame · Пушкино',bg:assets.hall};
+  }
+  paint(preview,data,Boolean(notice));
+  if (tv && !tv.closed) paint(project,data,Boolean(notice));
+  fields['clock'].textContent=stamp.split(' ')[1]+' МСК';
+  fields['mode-label'].textContent=notice ? '● Сообщение в эфире' : (mode==='auto'?'● По расписанию: ':'● Вручную: ')+scenes[sceneId].label;
+  fields['go-auto'].setAttribute('aria-pressed',String(mode==='auto'));
+  fields.clear.disabled=!notice;
+  fields.countdown.textContent=notice ? 'Возврат к эфиру через '+Math.ceil((notice.deadline-now)/1000)+' сек.' : 'После показа вернётся предыдущий режим эфира.';
+}
+function status(text) { fields.status.textContent=text; }
+for (const [id,card] of Object.entries(scenes)) {
+  const button=document.createElement('button');button.type='button';button.textContent=card.label;
+  button.addEventListener('click',()=>{mode='manual';sceneId=id;notice=null;tick();});
+  byId('switcher').append(button);
+}
+byId('open-tv').addEventListener('click',()=>{
+  if (tv && !tv.closed) {tv.focus();return;}
+  const projection=asProjection('FlameLive');
+  if (!projection) {status('Разрешите всплывающие окна для этой страницы и повторите.');return;}
+  ({pop:tv,box:project}=projection);tick();
+  status('ТВ-экран открыт. Перетащите окно на внешний экран и включите полноэкранный режим.');
+});
+byId('backup').addEventListener('click',()=>{
+  if (backupPopup && !backupPopup.closed) {backupPopup.focus();return;}
+  const projection=asProjection('FlameSlideshow');
+  if (!projection) {status('Разрешите всплывающие окна для этой страницы и повторите.');return;}
+  clearInterval(backupTimer);
+  ({pop:backupPopup,box:backupScreen}=projection);
+  const list=['welcome','food','hall'];let index=0;
+  paint(backupScreen,scenes[list[index]]);
+  backupTimer=setInterval(()=>{
+    if (backupPopup.closed) {clearInterval(backupTimer);return;}
+    index=(index+1)%list.length;paint(backupScreen,scenes[list[index]]);
+  },10000);
+  status('Открыт отдельный резервный показ из трёх кадров, каждый по 10 секунд.');
+});
+byId('go-auto').addEventListener('click',()=>{mode='auto';notice=null;nextAt=Date.now()+settings.seconds*1000;tick();});
+byId('go-next').addEventListener('click',()=>{
+  notice=null;
+  if (mode==='auto') nextAt=0;
+  else {const list=Object.keys(scenes);sceneId=list[(list.indexOf(sceneId)+1)%list.length];}
+  tick();
+});
+byId('attention-preset').addEventListener('click',()=>{fields.message.value='Классно, что вы убрали телефон за ужином. Хорошего вечера!';});
+byId('start-promo').addEventListener('click',()=>{
+  let code;
+  do { code='FLAME'+String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000); }
+  while (code===promo?.code);
+  promo={code,deadline:Date.now()+180000,tables:new Set()};
+  notice={promotion:promo,deadline:promo.deadline};
+  byId('claim-code').value='';
+  byId('claim-result').textContent='Акция запущена. Введите код с экрана.';
+  tick();
+});
+byId('claim-form').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  const code=byId('claim-code').value.trim().toUpperCase();
+  const table=byId('claim-table').valueAsNumber;
+  const result=byId('claim-result');
+  if (!promo || promo.deadline<=Date.now()) {result.textContent='Код не действует. Акция ещё не запущена или время вышло.';return;}
+  if (code!==promo.code) {result.textContent='Код не совпадает. Сверьте его с экраном.';return;}
+  if (promo.tables.has(table)) {result.textContent='Стол '+table+' уже использовал этот код.';return;}
+  promo.tables.add(table);
+  result.textContent='Стол '+table+' · код погашен. В демо применена скидка 15% на десерт.';
+});
+byId('send').addEventListener('click',()=>{
+  const text=fields.message.value.trim();
+  if (!text) {fields.message.focus();return;}
+  notice={text,deadline:Date.now()+Number(fields.duration.value)*1000};
+  tick();
+});
+fields.clear.addEventListener('click',()=>{if (notice?.promotion) promo=null;notice=null;tick();});
+byId('save').addEventListener('click',()=>{
+  const day=fields['day-start'].value,night=fields['night-start'].value;
+  if (!day || !night || day>=night) {status('Укажите оба времени. Начало дневного эфира должно быть раньше вечернего.');return;}
+  Object.assign(settings,{day,night,seconds:Number(fields.interval.value)});
+  nextAt=0;tick();
+  status(persist()?'Расписание сохранено в браузере.':'Расписание применено до закрытия страницы.');
+});
+fields.profile.addEventListener('change',()=>{mode='auto';notice=null;sceneId='welcome';nextAt=Date.now()+settings.seconds*1000;tick();});
+byId('upload').addEventListener('change',async(event)=>{
+  const file=event.target.files[0];
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size>25000000) {status('Выберите JPG, PNG, WebP или AVIF до 25 МБ.');return;}
+  try {
+    const bitmap=await createImageBitmap(file);
+    const canvas=document.createElement('canvas'), scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+    settings.photo=canvas.toDataURL('image/jpeg',.84);scenes.food.bg=settings.photo;
+    status(persist()?'Новое фото кухни сохранено в браузере.':'Новое фото кухни действует до закрытия страницы.');
+    mode='manual';sceneId='food';notice=null;tick();
+  } catch {status('Изображение не открылось. Попробуйте JPG или PNG.');}
+});
+nextAt=Date.now()+settings.seconds*1000;
+tick();setInterval(tick,250);
+</script>
+</body></html>
